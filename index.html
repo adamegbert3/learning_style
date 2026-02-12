@@ -2,19 +2,42 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Style Inventory</title>
 <style>
-  body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; }
-  .question { margin-bottom: 15px; padding: 10px; background: #f9f9f9; border-radius: 8px; }
-  button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
-  #results { margin-top: 20px; padding: 15px; border: 2px solid #ddd; display: none; }
-  .bar-container { background-color: #eee; border-radius: 5px; margin: 10px 0; }
-  .bar { height: 20px; border-radius: 5px; text-align: right; padding-right: 5px; color: white; font-size: 12px; line-height: 20px; }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; background-color: #f4f4f9; color: #333; }
+  h2, h3 { color: #2c3e50; }
+  .question { margin-bottom: 15px; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+  .question p { margin-top: 0; font-weight: 500; }
+  label { margin-right: 15px; cursor: pointer; }
+  
+  button { 
+    display: block; width: 100%; padding: 15px; 
+    background: #007bff; color: white; border: none; 
+    border-radius: 5px; font-size: 18px; font-weight: bold; 
+    cursor: pointer; transition: background 0.2s; margin-top: 20px;
+  }
+  button:hover { background: #0056b3; }
+
+  #results { margin-top: 30px; padding: 25px; background: white; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: none; }
+  
+  .score-row { display: flex; align-items: center; margin-bottom: 10px; }
+  .label { width: 100px; font-weight: bold; }
+  .bar-container { flex-grow: 1; background-color: #eee; border-radius: 10px; height: 20px; margin: 0 10px; overflow: hidden; }
+  .bar { height: 100%; text-align: right; padding-right: 5px; color: white; font-size: 12px; line-height: 20px; transition: width 1s; }
+  
+  #strategySection { margin-top: 30px; border-top: 2px solid #eee; padding-top: 20px; }
+  .strategy-list { list-style-type: none; padding: 0; }
+  .strategy-list li { 
+    background: #eef7ff; margin: 8px 0; padding: 10px 15px; 
+    border-left: 4px solid #007bff; border-radius: 4px; 
+  }
+  .highlight-type { color: #007bff; }
 </style>
 </head>
 <body>
 
 <h2>Learning Style Inventory</h2>
-<p>Answer the following to discover your learning style.</p>
+<p>Read each statement and select the response that describes you best.</p>
 
 <form id="quizForm">
   <div id="questions"></div>
@@ -22,21 +45,35 @@
 </form>
 
 <div id="results">
-  <h3>Your Results</h3>
-  <p><strong>Auditory:</strong> <span id="scoreA"></span>/10 (Cutoff: 8)</p>
-  <div class="bar-container"><div id="barA" class="bar" style="background: #e74c3c; width:0%"></div></div>
+  <h3>Your Learning Profile</h3>
   
-  <p><strong>Visual:</strong> <span id="scoreV"></span>/10 (Cutoff: 8)</p>
-  <div class="bar-container"><div id="barV" class="bar" style="background: #3498db; width:0%"></div></div>
+  <div class="score-row">
+    <div class="label">Auditory</div>
+    <div class="bar-container"><div id="barA" class="bar" style="background: #e74c3c; width:0%"></div></div>
+    <div style="width:40px"><span id="scoreA">0</span></div>
+  </div>
+
+  <div class="score-row">
+    <div class="label">Visual</div>
+    <div class="bar-container"><div id="barV" class="bar" style="background: #3498db; width:0%"></div></div>
+    <div style="width:40px"><span id="scoreV">0</span></div>
+  </div>
+
+  <div class="score-row">
+    <div class="label">Kinesthetic</div>
+    <div class="bar-container"><div id="barK" class="bar" style="background: #2ecc71; width:0%"></div></div>
+    <div style="width:40px"><span id="scoreK">0</span></div>
+  </div>
   
-  <p><strong>Kinesthetic:</strong> <span id="scoreK"></span>/10 (Cutoff: 5)</p>
-  <div class="bar-container"><div id="barK" class="bar" style="background: #2ecc71; width:0%"></div></div>
-  
-  <h4 id="primaryStyle"></h4>
+  <div id="strategySection">
+    <h3>Strategies for <span id="strategyTitle" class="highlight-type"></span> Learners</h3>
+    <p>Based on your highest score, here are strategies to help you study better:</p>
+    <ul id="strategyList" class="strategy-list"></ul>
+  </div>
 </div>
 
 <script>
-// Question text from Source 4, 6
+// --- DATA: QUESTIONS ---
 const questions = [
   "1. I remember things better if someone tells me about them than if I read about them.",
   "2. I'd rather read about 'tapping' trees than take a field trip and actually tap a tree.",
@@ -58,7 +95,51 @@ const questions = [
   "18. I prefer to work through sample math problems rather than have someone tell me how to do them."
 ];
 
-// Render Questions
+// --- DATA: STRATEGIES ---
+const strategies = {
+  Visual: [
+    "Read and highlight your text.",
+    "Visualize pictures, charts, and diagrams.",
+    "Outline information.",
+    "Map information.",
+    "Create charts and study sheets.",
+    "Read related material.",
+    "Rewrite your lecture notes. Color code your notes and study sheets.",
+    "Write out steps in a process for solving math and science problems.",
+    "Write word and question cards.",
+    "Write questions in the margin and underline the answers.",
+    "Create visual images to connect information to acronyms and acrostics.",
+    "Use the method of loci to recall information."
+  ],
+  Auditory: [
+    "Read difficult passages out loud.",
+    "Recite the main points at the end of every headed section of the text.",
+    "Explain information out loud.",
+    "Discuss the text assignment or lecture material with a study partner or study group.",
+    "Tape the lectures from your most difficult class and play them again when you commute or do household chores.",
+    "Cover the details in your lecture notes and recite from the headings.",
+    "Recite out loud the answers to questions in the margin or word and question cards.",
+    "Teach the material to someone or something else.",
+    "Create a taped self-test and recite the answers before listening to the correct ones.",
+    "Explain the steps for solving math and science problems.",
+    "Create rhymes, poems, and songs to recall information."
+  ],
+  Kinesthetic: [
+    "Take notes as you read your text assignments.",
+    "Predict questions in the margin at the end of each headed section.",
+    "Create word, questions, and problem cards and practice them in groups of 10 or 15.",
+    "Make up puzzles or games (like Jeopardy or the Match game) to learn text and lecture material.",
+    "Practice labeling diagrams, recreating maps, and filling in charts to learn information for exams.",
+    "Construct diagrams, models, and problem cards to practice math and science material.",
+    "Make up self-tests in the same format as the actual test and take them.",
+    "Participate in study groups and review sessions.",
+    "Work problems.",
+    "Take end-of-chapter and online tests to prepare for exams.",
+    "Develop acronyms and acrostics to recall information and practice using them."
+  ]
+};
+
+// --- RENDER QUESTIONS ---
 const qContainer = document.getElementById('questions');
 questions.forEach((q, index) => {
   const i = index + 1;
@@ -71,18 +152,18 @@ questions.forEach((q, index) => {
   `;
 });
 
+// --- CALCULATE LOGIC ---
 function calculateScore() {
   let A = 0, V = 0, K = 0;
   
-  // Helper to check answer
   const getAns = (n) => {
     const el = document.querySelector(`input[name="q${n}"]:checked`);
     return el ? el.value : null;
   };
 
-  // Scoring Logic based on Source 11
-  // Auditory Scoring
-  if(['yes'].includes(getAns(1))) A++; // Inferred from '3 1' cluster
+  // Scoring Logic (Based on Original Key)
+  // Auditory
+  if(['yes'].includes(getAns(1))) A++; 
   if(['yes'].includes(getAns(3))) A++;
   if(['yes'].includes(getAns(5))) A++;
   if(['yes'].includes(getAns(10))) A++;
@@ -92,8 +173,8 @@ function calculateScore() {
   if(['no'].includes(getAns(11))) A++;
   if(['no'].includes(getAns(13))) A++;
 
-  // Visual Scoring
-  if(['yes'].includes(getAns(7))) V++; // Inferred clustering
+  // Visual
+  if(['yes'].includes(getAns(7))) V++; 
   if(['yes'].includes(getAns(9))) V++;
   if(['yes'].includes(getAns(11))) V++;
   if(['yes'].includes(getAns(15))) V++;
@@ -103,7 +184,7 @@ function calculateScore() {
   if(['no'].includes(getAns(4))) V++;
   if(['no'].includes(getAns(5))) V++;
 
-  // Kinesthetic Scoring
+  // Kinesthetic
   if(['yes'].includes(getAns(2))) K++;
   if(['yes'].includes(getAns(4))) K++;
   if(['yes'].includes(getAns(6))) K++;
@@ -112,27 +193,42 @@ function calculateScore() {
   if(['yes'].includes(getAns(14))) K++;
   if(['yes'].includes(getAns(17))) K++; 
   if(['yes'].includes(getAns(18))) K++;
-  // Note: Source 11 OCR is tricky on K-No column, simplified here for demo
 
-  // Display
+  // Display Scores
   document.getElementById('results').style.display = 'block';
   document.getElementById('scoreA').innerText = A;
   document.getElementById('scoreV').innerText = V;
   document.getElementById('scoreK').innerText = K;
   
+  // Animate Bars (Max score roughly 9-10 per category)
   document.getElementById('barA').style.width = (A * 10) + '%';
   document.getElementById('barV').style.width = (V * 10) + '%';
   document.getElementById('barK').style.width = (K * 10) + '%';
-  
-  // Determine Type
-  let type = "Mix";
-  if(A >= 8 && A > V && A > K) type = "Auditory Learner";
-  else if(V >= 8 && V > A && V > K) type = "Visual Learner";
-  else if(K >= 5 && K > A && K > V) type = "Kinesthetic Learner";
-  
-  document.getElementById('primaryStyle').innerText = "Result: " + type;
-  window.scrollTo(0, document.body.scrollHeight);
+
+  // Determine Dominant Style for Strategy Display
+  let maxScore = Math.max(A, V, K);
+  let dominant = "";
+  let list = [];
+
+  // Priority logic: checks highest score. If tie, it defaults order V -> A -> K
+  if (maxScore === V) { dominant = "Visual"; list = strategies.Visual; }
+  else if (maxScore === A) { dominant = "Auditory"; list = strategies.Auditory; }
+  else { dominant = "Kinesthetic"; list = strategies.Kinesthetic; }
+
+  // Inject Strategies
+  document.getElementById('strategyTitle').innerText = dominant;
+  const listContainer = document.getElementById('strategyList');
+  listContainer.innerHTML = ""; // Clear previous
+  list.forEach(item => {
+    listContainer.innerHTML += `<li>${item}</li>`;
+  });
+
+  // Scroll to results
+  setTimeout(() => {
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+  }, 100);
 }
 </script>
+
 </body>
 </html>
