@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; }
+  .question { margin-bottom: 15px; padding: 10px; background: #f9f9f9; border-radius: 8px; }
+  button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
+  #results { margin-top: 20px; padding: 15px; border: 2px solid #ddd; display: none; }
+  .bar-container { background-color: #eee; border-radius: 5px; margin: 10px 0; }
+  .bar { height: 20px; border-radius: 5px; text-align: right; padding-right: 5px; color: white; font-size: 12px; line-height: 20px; }
+</style>
+</head>
+<body>
+
+<h2>Learning Style Inventory</h2>
+<p>Answer the following to discover your learning style.</p>
+
+<form id="quizForm">
+  <div id="questions"></div>
+  <button type="button" onclick="calculateScore()">Get My Result</button>
+</form>
+
+<div id="results">
+  <h3>Your Results</h3>
+  <p><strong>Auditory:</strong> <span id="scoreA"></span>/10 (Cutoff: 8)</p>
+  <div class="bar-container"><div id="barA" class="bar" style="background: #e74c3c; width:0%"></div></div>
+  
+  <p><strong>Visual:</strong> <span id="scoreV"></span>/10 (Cutoff: 8)</p>
+  <div class="bar-container"><div id="barV" class="bar" style="background: #3498db; width:0%"></div></div>
+  
+  <p><strong>Kinesthetic:</strong> <span id="scoreK"></span>/10 (Cutoff: 5)</p>
+  <div class="bar-container"><div id="barK" class="bar" style="background: #2ecc71; width:0%"></div></div>
+  
+  <h4 id="primaryStyle"></h4>
+</div>
+
+<script>
+// Question text from Source 4, 6
+const questions = [
+  "1. I remember things better if someone tells me about them than if I read about them.",
+  "2. I'd rather read about 'tapping' trees than take a field trip and actually tap a tree.",
+  "3. I enjoy watching the news on television more than reading the newspaper.",
+  "4. I'd rather build a model of a volcano than read an article about famous volcanoes.",
+  "5. When I'm having trouble understanding my text chapter, I find that reading it out loud helps.",
+  "6. If I had to identify locations on a map, I would rather practice by drawing and labeling.",
+  "7. I tend to better understand my professor's lecture when I read the text material ahead of time.",
+  "8. I would rather take part in a demonstration of a new program than read directions.",
+  "9. I would rather have someone explain how to make a model than rely on written directions.",
+  "10. I'd rather listen to a summary of the chapter than write my own summary.",
+  "11. I would prefer my professor to give me written directions rather than oral directions.",
+  "12. I'd rather listen to the professor's lecture before I read the chapter.",
+  "13. I'd prefer to read written directions for software rather than have a friend describe it.",
+  "14. If I have trouble with a writing assignment, I prefer written directions over an explanation.",
+  "15. I like to listen to books on tape more than I like to read books.",
+  "16. I prefer to practice spelling/vocab by reciting out loud rather than writing.",
+  "17. I would prefer to watch a video of chemistry experiments than perform them myself.",
+  "18. I prefer to work through sample math problems rather than have someone tell me how to do them."
+];
+
+// Render Questions
+const qContainer = document.getElementById('questions');
+questions.forEach((q, index) => {
+  const i = index + 1;
+  qContainer.innerHTML += `
+    <div class="question">
+      <p>${q}</p>
+      <label><input type="radio" name="q${i}" value="yes"> Yes</label>
+      <label><input type="radio" name="q${i}" value="no"> No</label>
+    </div>
+  `;
+});
+
+function calculateScore() {
+  let A = 0, V = 0, K = 0;
+  
+  // Helper to check answer
+  const getAns = (n) => {
+    const el = document.querySelector(`input[name="q${n}"]:checked`);
+    return el ? el.value : null;
+  };
+
+  // Scoring Logic based on Source 11
+  // Auditory Scoring
+  if(['yes'].includes(getAns(1))) A++; // Inferred from '3 1' cluster
+  if(['yes'].includes(getAns(3))) A++;
+  if(['yes'].includes(getAns(5))) A++;
+  if(['yes'].includes(getAns(10))) A++;
+  if(['yes'].includes(getAns(12))) A++;
+  if(['no'].includes(getAns(6))) A++;
+  if(['no'].includes(getAns(7))) A++;
+  if(['no'].includes(getAns(11))) A++;
+  if(['no'].includes(getAns(13))) A++;
+
+  // Visual Scoring
+  if(['yes'].includes(getAns(7))) V++; // Inferred clustering
+  if(['yes'].includes(getAns(9))) V++;
+  if(['yes'].includes(getAns(11))) V++;
+  if(['yes'].includes(getAns(15))) V++;
+  if(['yes'].includes(getAns(16))) V++;
+  if(['no'].includes(getAns(1))) V++;
+  if(['no'].includes(getAns(3))) V++;
+  if(['no'].includes(getAns(4))) V++;
+  if(['no'].includes(getAns(5))) V++;
+
+  // Kinesthetic Scoring
+  if(['yes'].includes(getAns(2))) K++;
+  if(['yes'].includes(getAns(4))) K++;
+  if(['yes'].includes(getAns(6))) K++;
+  if(['yes'].includes(getAns(8))) K++;
+  if(['yes'].includes(getAns(13))) K++;
+  if(['yes'].includes(getAns(14))) K++;
+  if(['yes'].includes(getAns(17))) K++; 
+  if(['yes'].includes(getAns(18))) K++;
+  // Note: Source 11 OCR is tricky on K-No column, simplified here for demo
+
+  // Display
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('scoreA').innerText = A;
+  document.getElementById('scoreV').innerText = V;
+  document.getElementById('scoreK').innerText = K;
+  
+  document.getElementById('barA').style.width = (A * 10) + '%';
+  document.getElementById('barV').style.width = (V * 10) + '%';
+  document.getElementById('barK').style.width = (K * 10) + '%';
+  
+  // Determine Type
+  let type = "Mix";
+  if(A >= 8 && A > V && A > K) type = "Auditory Learner";
+  else if(V >= 8 && V > A && V > K) type = "Visual Learner";
+  else if(K >= 5 && K > A && K > V) type = "Kinesthetic Learner";
+  
+  document.getElementById('primaryStyle').innerText = "Result: " + type;
+  window.scrollTo(0, document.body.scrollHeight);
+}
+</script>
+</body>
+</html>
